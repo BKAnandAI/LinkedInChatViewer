@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <ItemGroup>
+    <ProjectReference Include="..\LinkedInChat.Application\LinkedInChat.Application.csproj" />
+    <ProjectReference Include="..\LinkedInChat.Infrastructure\LinkedInChat.Infrastructure.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+  </ItemGroup>
+</Project>

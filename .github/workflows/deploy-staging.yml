@@ -1,0 +1,61 @@
+name: deploy-staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet test -c Release
+      - run: dotnet publish src/LinkedInChat.Web -c Release -o out/web
+      - run: dotnet publish src/LinkedInChat.Worker -c Release -o out/worker
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: out
+
+  deploy:
+    needs: build
+    # Self-hosted runner installed on the staging VM: no SSH keys or passwords stored in GitHub.
+    runs-on: [self-hosted, linux, staging]
+    environment: staging
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: release
+
+      - name: Apply database migrations
+        run: |
+          # Uses the app_migrate connection string from the VM environment (loaded from Key Vault).
+          # dotnet tool restore && dotnet ef database update --connection "$MIGRATE_CONNECTION" ...
+          echo "Migrations step: enable once the first migration exists."
+
+      - name: Deploy web and worker
+        run: |
+          sudo systemctl stop linkedinchat-web linkedinchat-worker
+          sudo rsync -a --delete release/web/    /opt/linkedinchat/web/
+          sudo rsync -a --delete release/worker/ /opt/linkedinchat/worker/
+          sudo systemctl start linkedinchat-web linkedinchat-worker
+
+      - name: Health check
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsS http://localhost:5000/health && exit 0
+            sleep 5
+          done
+          echo "Health check failed"; exit 1

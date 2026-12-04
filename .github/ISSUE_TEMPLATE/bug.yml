@@ -1,0 +1,31 @@
+name: Bug
+description: Something is wrong, for example a wrong number or a failed sync
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the report or screen, date range, employee and the number you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: How did you count it? Do not paste customer message text.
+    validations:
+      required: true
+  - type: dropdown
+    id: env
+    attributes:
+      label: Environment
+      options: [Production, Staging, Local]
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error or log lines
+      description: Remove secrets and customer data first.

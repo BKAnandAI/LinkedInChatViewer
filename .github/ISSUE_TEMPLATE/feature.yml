@@ -1,0 +1,39 @@
+name: Feature
+description: A new report, metric, sync improvement or MCP tool
+title: "[Feature] "
+labels: ["feature"]
+body:
+  - type: textarea
+    id: decision
+    attributes:
+      label: Decision or question this supports
+      description: What will the manager decide or check with this?
+      placeholder: Is Employee 1 following up with customers within 2 days?
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: Given / When / Then, with a small example of data and the expected numbers.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Sync, Reports, Web UI, MCP server, Database, Security and access, DevOps, Docs]
+    validations:
+      required: true
+  - type: dropdown
+    id: privacy
+    attributes:
+      label: Privacy impact
+      options: [Counts only, Customer names, Message text, Not sure]
+    validations:
+      required: true
+  - type: input
+    id: metric
+    attributes:
+      label: Metric definition used
+      description: Link to the definition, or say "new, needs approval".

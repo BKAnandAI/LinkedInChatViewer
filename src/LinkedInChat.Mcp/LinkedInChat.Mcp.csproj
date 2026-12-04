@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LinkedInChat.Application\LinkedInChat.Application.csproj" />
+    <ProjectReference Include="..\LinkedInChat.Infrastructure\LinkedInChat.Infrastructure.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <!-- Official C# MCP SDK. Floating pre-release: pin the exact version after the first restore. -->
+    <PackageReference Include="ModelContextProtocol" Version="0.*-*" />
+  </ItemGroup>
+</Project>

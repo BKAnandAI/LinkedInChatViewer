@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+coverage/
+TestResults/
+.env
+*.local.json
+appsettings.Production.json
+secrets/
+.claude/settings.local.json
