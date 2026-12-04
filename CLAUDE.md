@@ -1,42 +1,73 @@
-# LinkedIn Chat Platform: project memory for Claude Code
+# LinkedInChat – AI Software Factory
 
-## Purpose
-Copy LinkedIn conversations from Unipile into PostgreSQL, report per employee and customer, and let managers ask Claude questions through an MCP server. Managers use it to track employee outreach and to understand customer problems from the chat or its summary.
+## Project Overview
+LinkedInChat is an ASP.NET Core application that integrates with Unipile to centralize LinkedIn conversations between employees and customers.
 
-## Architecture (Clean Architecture, .NET 8)
-`Domain <- Application <- Infrastructure <- Web / Worker / Mcp`
-- Domain: entities and metric rules, no packages.
-- Application: interfaces and use cases. Never reference EF Core, HttpClient details or Infrastructure.
-- Infrastructure: `UnipileClient`, EF Core `AppDbContext`, stores. Implements Application interfaces.
-- Web, Worker, Mcp: thin hosts. No business logic.
-Architecture tests fail the build if the rule is broken. Do not weaken them.
+The goal is to provide managers with centralized conversation visibility, reporting, follow-up tracking, and AI-powered insights.
 
-## Commands
-- Build: `dotnet build`
-- Test all: `dotnet test` (or `pwsh scripts/run-tests.ps1`)
-- Format: `dotnet format`
-- Migration: `dotnet ef migrations add <Name> --project src/LinkedInChat.Infrastructure --startup-project src/LinkedInChat.Web --output-dir Persistence/Migrations`
-- Run web: `dotnet run --project src/LinkedInChat.Web`; sync job: `dotnet run --project src/LinkedInChat.Worker`
+## Existing Application
+- Framework: ASP.NET Core 8 (verify actual target framework before changing).
+- Integration: Unipile API.
+- Current functionality:
+  - Display customer conversations.
+  - View sent and received messages.
+  - Search conversations.
+  - Load older messages.
+  - Reply to messages.
+  - Auto-refresh conversations.
+- Current application does not persist conversation data.
 
-## Conventions
-- C# 12, nullable enabled, file-scoped namespaces, async all the way with `CancellationToken`.
-- Metrics are defined only in `docs/requirements/metric-definitions.md` and implemented only in `Domain/ChatMetrics.cs`. Do not duplicate the logic in SQL, controllers or MCP tools.
-- Unipile message id is the primary key of `Messages`. Sync must stay idempotent.
-- Every new behaviour needs a unit test. Database behaviour needs an integration test.
-- Small pull requests, one concern each, linked to an issue.
+## Target Architecture
+- ASP.NET Core Web Application
+- Clean Architecture
+- PostgreSQL
+- Entity Framework Core
+- Background Worker for synchronization
+- Unipile API and Webhooks
+- Authentication and Role-Based Authorization
+- Reporting Dashboard
+- Read-only MCP Server for Claude integration
 
-## Security and privacy (must follow)
-- Never read, print or commit secrets, `.env`, `appsettings.Production.json` or `secrets/`.
-- Never put API keys or passwords in code, tests, docs or logs. Use configuration.
-- The MCP server is read-only. No write tools, no free-form SQL. Add one narrow tool per question.
-- Message text is personal data. Do not log it. Default MCP tools return counts only; text tools need explicit approval in `docs/security/privacy-policy.md`.
-- Do not push, force-push or change branch protection. A human opens and merges pull requests.
+## Development Rules
+1. Always inspect existing code before making changes.
+2. Do not remove or break existing functionality.
+3. Follow SOLID principles and Clean Architecture.
+4. Use dependency injection.
+5. Keep business logic out of controllers.
+6. Use asynchronous programming for I/O operations.
+7. Follow secure coding practices.
+8. Never hardcode API keys, passwords, or connection strings.
+9. Write unit tests for new business logic.
+10. Add integration tests for API and database functionality.
+11. Document significant architectural decisions.
 
-## Workflow
-1. Read `docs/requirements/approved-requirements.md` and the relevant architecture doc first.
-2. Use skills: `analyze-requirement`, `create-feature`, `unipile-integration`, `database-migration`, `generate-tests`, `code-review`, `release-readiness`.
-3. Use agents for specialist work: requirement-analyst, solution-architect, dotnet-developer, unipile-integration, database-engineer, qa-engineer, security-reviewer, devops-engineer.
-4. Record significant decisions as an ADR in `docs/decisions/ADR/`.
+## Unipile Integration
+- Follow official Unipile API documentation.
+- Handle pagination, rate limits, retries, and errors.
+- Ensure message synchronization is idempotent.
+- Never assume that a successful API response means all messages have been synchronized.
 
-## Definition of done
-Builds without warnings in Release, tests pass, architecture tests pass, docs and ADR updated, no secrets, migration reviewed, reviewer approved.
+## Database Rules
+- Use PostgreSQL and Entity Framework Core.
+- Maintain database migrations.
+- Add appropriate indexes and unique constraints.
+- Store external message IDs to prevent duplicate records.
+
+## AI Software Factory Rules
+For every new feature:
+1. Analyze requirements.
+2. Identify affected modules.
+3. Propose an implementation plan.
+4. Wait for approval before major changes.
+5. Implement the feature.
+6. Generate automated tests.
+7. Perform code review and security review.
+8. Update documentation.
+
+## Definition of Done
+- Code builds successfully.
+- Tests pass.
+- No existing functionality is broken.
+- Security checks are completed.
+- Documentation is updated.
+- Changes are committed through a reviewed pull request.
