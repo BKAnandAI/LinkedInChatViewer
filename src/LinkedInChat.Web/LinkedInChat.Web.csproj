@@ -3,7 +3,7 @@
     <ProjectReference Include="..\LinkedInChat.Application\LinkedInChat.Application.csproj" />
     <ProjectReference Include="..\LinkedInChat.Infrastructure\LinkedInChat.Infrastructure.csproj" />
     <!-- Needed by `dotnet ef` (startup project) -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.11">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
