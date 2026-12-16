@@ -33,9 +33,7 @@ if (-not $exists) { Run-Sql 'postgres' "CREATE DATABASE $Database OWNER app_migr
 
 Write-Host 'Applying migrations as app_migrate' -ForegroundColor Cyan
 $migrateConn = "Host=$HostName;Port=$Port;Database=$Database;Username=app_migrate;Password=$MigratePassword"
-if (-not (Test-Path 'src/LinkedInChat.Infrastructure/Persistence/Migrations')) {
-    dotnet ef migrations add Initial --project src/LinkedInChat.Infrastructure --startup-project src/LinkedInChat.Web --output-dir Persistence/Migrations
-}
+# Migrations are committed in src/LinkedInChat.Infrastructure/Persistence/Migrations. Apply them; never generate them here.
 dotnet ef database update --project src/LinkedInChat.Infrastructure --startup-project src/LinkedInChat.Web --connection $migrateConn
 
 Write-Host 'Granting least-privilege access' -ForegroundColor Cyan

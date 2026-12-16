@@ -19,7 +19,7 @@ public class ChatStoreTests
         var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(conn).Options;
         await using var db = new AppDbContext(options);
         await db.Database.EnsureDeletedAsync();
-        await db.Database.EnsureCreatedAsync();
+        await db.Database.MigrateAsync();   // same schema path as real environments
 
         var store = new ChatStore(db);
         await store.UpsertAccountAsync("acc1", "Employee 1", default);

@@ -6,16 +6,21 @@ LinkedInChat is an ASP.NET Core application that integrates with Unipile to cent
 The goal is to provide managers with centralized conversation visibility, reporting, follow-up tracking, and AI-powered insights.
 
 ## Existing Application
-- Framework: ASP.NET Core 8 (verify actual target framework before changing).
-- Integration: Unipile API.
-- Current functionality:
-  - Display customer conversations.
-  - View sent and received messages.
-  - Search conversations.
-  - Load older messages.
-  - Reply to messages.
-  - Auto-refresh conversations.
-- Current application does not persist conversation data.
+There are two separate things. Do not confuse them.
+
+**Proof of concept (POC). Not in this repository.**
+- A .NET 8 web app that reads live from Unipile and stores no conversation data.
+- Features: chat UI at `/`, keyword filter (`Procurekey`), customer profile header, load older messages, send a message, auto-refresh, AI chat summary (Azure OpenAI), and an analytics page at `/report.html`.
+- The full list, and how it compares with this repository, is in `docs/poc-baseline.md`. The features were reported by the team and have not been checked against source code.
+- Do not assume any POC feature exists in this repository. Check the code first.
+
+**This repository. Scaffold of the target platform.**
+- Target framework: net8.0 for all projects. .NET 8 is out of support. Do not upgrade without approval.
+- Present: Domain, Application and Infrastructure layers. A Worker that syncs Unipile to PostgreSQL. `GET /api/reports/employee-summary` and `/health` in Web. One MCP tool (`get_employee_summary`). The initial EF Core migration is committed.
+- Milestone A (POC parity, ADR 0002): a chat UI in `wwwroot` (`/` and `/report.html`), `IConversationService`, the keyword filter, sending, an Azure OpenAI summary (`IChatSummarizer`) and an activity report. The chat APIs are gated by `ChatUi:Enabled`, which is on in Development only.
+- ADR 0003: the UI reads only from PostgreSQL (`IConversationReadStore`). Only sending calls Unipile. Customer profiles are in the `Customers` table, filled by the Worker every 5 minutes within a daily lookup cap.
+- Absent: authentication and roles, webhooks, audit log, sync fixes (G-04).
+- Current state and gaps: `docs/current-state-analysis.md`, `docs/gap-analysis.md`.
 
 ## Target Architecture
 - ASP.NET Core Web Application

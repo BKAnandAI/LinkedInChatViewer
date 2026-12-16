@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <InternalsVisibleTo Include="LinkedInChat.IntegrationTests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\LinkedInChat.Application\LinkedInChat.Application.csproj" />
     <ProjectReference Include="..\LinkedInChat.Domain\LinkedInChat.Domain.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.11" />

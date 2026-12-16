@@ -3,6 +3,19 @@
 - Date: 2026-12-04
 - Inputs: [current-state-analysis.md](current-state-analysis.md), [current-architecture.md](current-architecture.md), [requirements/approved-requirements.md](requirements/approved-requirements.md) (DRAFT), [requirements/metric-definitions.md](requirements/metric-definitions.md)
 
+## Progress since this analysis (2026-12-15, Milestone A)
+
+| Gap | Status |
+|---|---|
+| G-01 | **Addressed by rebuild.** The viewer and analytics page were rebuilt in `wwwroot` (ADR 0002). Not exposed beyond localhost until G-02. |
+| G-03 | **Partly done.** `Initial` migration committed, with the reviewed SQL in `docs/database/initial-migration.sql`. The setup script only applies migrations. The integration test uses `MigrateAsync`. The deploy migration step is still a stub. |
+| G-11 | **Partly done.** `ProblemDetails` with an exception handler, and validation on the new endpoints. |
+| G-12 | **Partly done.** Unipile and Azure OpenAI errors no longer carry response bodies. Unipile is checked for configuration when first used. User-secrets ids added for Web and Worker. |
+| G-18 | **Done for localhost.** Sending is implemented, with no retries on POST. Owner restriction and audit logging still depend on G-02 and G-21. |
+| G-20 | **Partly done.** The Release build is green (analyzer errors fixed). The MCP SDK is still a floating version. |
+| G-23 | **Partly done.** CSP, nosniff, frame and referrer headers added. HTTPS, HSTS, forwarded headers and rate limits are still open. |
+| G-26 | **Decided.** Keyword is a display filter that can be configured. Summaries use Azure OpenAI. Privacy approval is still required. |
+
 ## Priority scale
 
 | Priority | Meaning |
@@ -58,12 +71,14 @@
 | G-23 | Web hardening: HTTPS, forwarded headers, security headers, rate limits | P1 |
 | G-24 | Sync throughput and Unipile call efficiency | P3 |
 | G-25 | Documentation drift | P3 |
+| G-26 | POC features outside the approved requirements (keyword filter, Azure OpenAI summary) | P1 (decision needed) |
 
 ---
 
 ## Detailed gaps
 
 ### G-01: Proof-of-concept conversation viewer not in repository (P0, decision needed)
+- **Update 2026-12-15:** The team confirmed the POC's feature list. It is recorded in [poc-baseline.md](poc-baseline.md), and the POC source is confirmed to live outside this repository.
 - **Description:** The brief and the locally edited `CLAUDE.md` describe current functionality: display conversations, view sent and received messages, search, load older messages, reply and auto-refresh. None of this exists in the working tree or in git history. The README says it is "kept in `wwwroot/`", but there is no `wwwroot/`. A sibling `POC` folder outside the repository was not inspected and may hold it.
 - **Business impact:** Managers have no way to read conversations, which is the core promise ("customer problems visible"). There is a risk that the team plans on top of functionality that does not exist, or that the original code is lost.
 - **Technical impact:** The "do not break existing functionality" rule cannot be checked against code that is absent. The UI technology (static JS, Razor, Blazor) is unknown, and that drives authentication design (cookie vs bearer).
@@ -216,7 +231,7 @@
 - **Recommended solution:** Split registration into `AddPersistenceRead()`, `AddPersistenceWrite()`, `AddUnipile()` and `AddSync()`. MCP uses read-only persistence plus `UseQueryTrackingBehavior(NoTracking)`. Add an architecture test asserting that `LinkedInChat.Mcp` does not resolve `IChatStore` or `IUnipileClient`.
 
 ### G-18: Reply and send capability absent (P2, decision needed)
-- **Description:** `CLAUDE.md` lists "reply to messages" as current functionality. `IUnipileClient` is read-only.
+- **Description:** `CLAUDE.md` lists "reply to messages" as current functionality, and the team confirmed the POC can send messages (POC-05 in [poc-baseline.md](poc-baseline.md)). `IUnipileClient` is read-only.
 - **Business impact:** If the proof of concept supported replies, users would lose that capability in the platform.
 - **Technical impact:** Sending requires write endpoints, per-user authorization (an employee may only send from their own account), audit logging, idempotency keys and storage of the outbound message once Unipile confirms it.
 - **Recommended solution:** Confirm whether replying from the platform is in scope; it is not listed in the approved requirements. If it is, add `SendMessageAsync` to the port, a `POST /api/chats/{id}/messages` endpoint restricted to the account owner, and an audit entry. Rely on the webhook or next sync to store the confirmed message.
@@ -262,3 +277,12 @@
 - **Business impact:** Wrong planning assumptions (this review nearly inherited them).
 - **Technical impact:** New contributors and AI agents get misleading instructions.
 - **Recommended solution:** After G-01 is decided, update the README, `CLAUDE.md` (commit or revert the local edit) and the runbook to describe what actually exists. Mark planned items clearly as planned.
+- **Update 2026-12-15:** The README and `CLAUDE.md` now separate the POC from this repository. The runbook and the port mismatch are still open.
+
+### G-26: POC features outside the approved requirements (P1, decision needed)
+- **Description:** Two POC features are not in [approved-requirements.md](requirements/approved-requirements.md):
+  - **Keyword filter (POC-02):** chats are shown only if a message contains `Procurekey`.
+  - **AI summary with Azure OpenAI (POC-07):** P2-03 plans chat summaries through Claude in Phase 2.
+- **Business impact:** Users of the POC will expect both. If the platform drops them silently, it looks like a regression. If it keeps them silently, unapproved data processing goes live.
+- **Technical impact:** The keyword filter decides what the sync stores and what reports count, so it must be settled before the schema and metrics are final. Sending message text to an external model needs a provider decision, privacy approval (G-21), and keys held in user secrets or Key Vault (G-12).
+- **Recommended solution:** Get product decisions on both. For the filter: is it applied at sync time or display time, and is the keyword fixed or configurable? For summaries: Azure OpenAI or Claude? Add whatever is approved to the requirements. Then implement the filter as an Application-level policy with unit tests, and the summary behind an `IChatSummarizer` port, so the provider can be swapped.

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkedIn Chat</title>
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/chat.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">LinkedIn Chat</div>
+    <nav class="nav">
+      <a href="index.html" class="active" aria-current="page">Conversations</a>
+      <a href="report.html">Reports</a>
+    </nav>
+    <label class="account-picker">
+      <span>Account</span>
+      <select id="accountSelect" aria-label="LinkedIn account"><option value="">Loading…</option></select>
+    </label>
+    <span id="syncStatus" class="sync-status muted small" role="status"></span>
+  </header>
+
+  <div id="banner" class="banner" role="alert" hidden></div>
+
+  <main class="layout">
+    <aside class="sidebar" aria-label="Conversations">
+      <div class="sidebar-tools">
+        <input id="searchBox" type="search" placeholder="Search customers" aria-label="Search conversations by customer name" maxlength="100">
+        <label class="toggle">
+          <input id="keywordToggle" type="checkbox">
+          <span>Only chats mentioning <strong id="keywordLabel">keyword</strong></span>
+        </label>
+      </div>
+      <ul id="chatList" class="chat-list" aria-live="polite"></ul>
+      <div class="sidebar-footer">
+        <span id="chatStatus" class="muted"></span>
+        <button id="moreChatsBtn" type="button" class="btn btn-secondary" hidden>Load more chats</button>
+      </div>
+    </aside>
+
+    <section class="conversation" aria-label="Selected conversation">
+      <div id="emptyState" class="empty-state">
+        <h2>Select a conversation</h2>
+        <p class="muted">Choose an account and a customer on the left to read and reply to messages.</p>
+      </div>
+
+      <div id="conversationView" class="conversation-view" hidden>
+        <div class="conv-header">
+          <img id="customerAvatar" class="avatar avatar-lg" alt="" hidden>
+          <div id="customerInitials" class="avatar avatar-lg initials" aria-hidden="true"></div>
+          <div class="conv-who">
+            <h2 id="customerName"></h2>
+            <div id="customerTitle" class="muted"></div>
+            <div id="customerHeadline" class="muted small"></div>
+          </div>
+          <button id="summaryBtn" type="button" class="btn btn-secondary">Summarize with AI</button>
+        </div>
+
+        <div id="messages" class="messages" tabindex="0" aria-label="Messages">
+          <div class="older-wrap"><button id="olderBtn" type="button" class="btn btn-link" hidden>Load older messages</button></div>
+          <ol id="messageList" class="message-list"></ol>
+        </div>
+
+        <section id="summaryPanel" class="summary-panel" hidden aria-label="AI summary">
+          <div class="summary-head">
+            <strong>AI summary</strong>
+            <span id="summaryMeta" class="muted small"></span>
+            <button id="summaryClose" type="button" class="btn btn-link">Hide</button>
+          </div>
+          <div id="summaryText" class="summary-text"></div>
+        </section>
+
+        <form id="composer" class="composer" autocomplete="off">
+          <textarea id="composerText" rows="2" placeholder="Write a reply… (Ctrl+Enter to send)" aria-label="Reply"></textarea>
+          <div class="composer-side">
+            <span id="charCount" class="muted small"></span>
+            <button id="sendBtn" type="submit" class="btn btn-primary">Send</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

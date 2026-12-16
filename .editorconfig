@@ -10,3 +10,11 @@ indent_size = 2
 [*.cs]
 csharp_style_namespace_declarations = file_scoped:warning
 dotnet_sort_system_directives_first = true
+
+# EF Core migrations are generated: do not analyse or reformat them.
+[src/**/Migrations/*.cs]
+generated_code = true
+
+# Test method names use underscores for readability (Given_when_then style).
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none

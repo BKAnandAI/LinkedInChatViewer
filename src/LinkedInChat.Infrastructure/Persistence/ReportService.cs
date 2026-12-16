@@ -11,13 +11,13 @@ namespace LinkedInChat.Infrastructure.Persistence;
 public sealed class ReportService(AppDbContext db) : IReportService
 {
     public async Task<IReadOnlyList<EmployeeSummaryDto>> GetEmployeeSummariesAsync(
-        DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+        DateTimeOffset periodStart, DateTimeOffset periodEnd, CancellationToken ct)
     {
         var rows = await (
             from m in db.Messages
             join c in db.Chats on m.ChatId equals c.Id
             join a in db.Accounts on c.AccountId equals a.Id
-            where m.SentAt >= @from && m.SentAt < to
+            where m.SentAt >= periodStart && m.SentAt < periodEnd
             select new { a.Id, a.DisplayName, Message = m })
             .AsNoTracking()
             .ToListAsync(ct);
@@ -28,4 +28,31 @@ public sealed class ReportService(AppDbContext db) : IReportService
             .OrderBy(x => x.Employee)
             .ToList();
     }
+
+    public async Task<IReadOnlyList<MessageStamp>> GetMessageStampsAsync(
+        DateTimeOffset periodStart, DateTimeOffset periodEnd, string? accountId, string? chatKeyword, CancellationToken ct)
+    {
+        var query =
+            from m in db.Messages
+            join c in db.Chats on m.ChatId equals c.Id
+            where m.SentAt >= periodStart && m.SentAt < periodEnd
+            select new { m.ChatId, m.SentAt, m.IsSender, c.AccountId };
+
+        if (accountId is not null) query = query.Where(x => x.AccountId == accountId);
+
+        if (!string.IsNullOrWhiteSpace(chatKeyword))
+        {
+            var pattern = "%" + EscapeLike(chatKeyword.Trim()) + "%";
+            query = query.Where(x => db.Messages.Any(k =>
+                k.ChatId == x.ChatId && k.Text != null && EF.Functions.ILike(k.Text, pattern, "\\")));
+        }
+
+        var rows = await query.AsNoTracking().Select(x => new { x.SentAt, x.IsSender }).ToListAsync(ct);
+        return rows.Select(r => new MessageStamp(r.SentAt, r.IsSender)).ToList();
+    }
+
+    internal static string EscapeLike(string value) =>
+        value.Replace("\\", "\\\\", StringComparison.Ordinal)
+             .Replace("%", "\\%", StringComparison.Ordinal)
+             .Replace("_", "\\_", StringComparison.Ordinal);
 }

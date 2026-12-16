@@ -28,6 +28,26 @@ public class Chat
     public DateTimeOffset? LastMessageAt { get; set; }
 }
 
+/// <summary>
+/// A LinkedIn member who chats with our employees. One row per person, shared by all their chats
+/// (Chat.CustomerProviderId points here). PictureUrl is a link to LinkedIn's copy of the photo, never the image itself.
+/// </summary>
+public class Customer
+{
+    public string ProviderId { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string? PictureUrl { get; set; }
+    public string? Headline { get; set; }
+    public string? Position { get; set; }
+    public string? Company { get; set; }
+
+    /// <summary>When the full profile was last fetched. Null until the first lookup.</summary>
+    public DateTimeOffset? ProfileSyncedAt { get; set; }
+
+    /// <summary>The account whose Unipile quota paid for the last lookup; used to cap lookups per account per day.</summary>
+    public string? ProfileAccountId { get; set; }
+}
+
 /// <summary>Id is the Unipile message id, which makes every message unique.</summary>
 public class Message
 {

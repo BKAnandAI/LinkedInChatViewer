@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkedIn Chat – Reports</title>
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/report.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">LinkedIn Chat</div>
+    <nav class="nav">
+      <a href="index.html">Conversations</a>
+      <a href="report.html" class="active" aria-current="page">Reports</a>
+    </nav>
+  </header>
+
+  <div id="banner" class="banner" role="alert" hidden></div>
+
+  <main class="report">
+    <h1>Message activity</h1>
+    <p class="muted">Sent and received messages from the synced database. Days, weeks (Monday start) and months use the reporting time zone.</p>
+
+    <form id="reportForm" class="report-form">
+      <fieldset class="seg" aria-label="Period">
+        <legend class="sr-only">Period</legend>
+        <label><input type="radio" name="period" value="day" checked> Day-wise</label>
+        <label><input type="radio" name="period" value="week"> Week-wise</label>
+        <label><input type="radio" name="period" value="month"> Month-wise</label>
+        <label><input type="radio" name="period" value="custom"> Custom range</label>
+      </fieldset>
+
+      <label>From <input id="fromDate" type="date" required></label>
+      <label>To <input id="toDate" type="date" required></label>
+      <label id="customGranularityWrap" hidden>Group by
+        <select id="customGranularity">
+          <option value="day">Day</option>
+          <option value="week">Week</option>
+          <option value="month">Month</option>
+        </select>
+      </label>
+      <label>Account
+        <select id="accountSelect"><option value="">All accounts</option></select>
+      </label>
+      <label class="toggle"><input id="keywordOnly" type="checkbox"> <span>Only chats with the keyword</span></label>
+      <button type="submit" class="btn btn-primary">Run report</button>
+    </form>
+
+    <section id="results" hidden>
+      <div class="tiles">
+        <div class="tile"><div class="tile-label">Sent</div><div id="totSent" class="tile-value"></div></div>
+        <div class="tile"><div class="tile-label">Received</div><div id="totReceived" class="tile-value"></div></div>
+        <div class="tile"><div class="tile-label">Total</div><div id="totAll" class="tile-value"></div></div>
+      </div>
+      <p id="reportMeta" class="muted small"></p>
+
+      <div class="chart" id="chart" aria-hidden="true"></div>
+      <div class="legend" aria-hidden="true"><span class="sw sw-sent"></span> Sent <span class="sw sw-recv"></span> Received</div>
+
+      <table class="table">
+        <caption class="sr-only">Messages per period</caption>
+        <thead><tr><th scope="col">Period</th><th scope="col" class="num">Sent</th><th scope="col" class="num">Received</th><th scope="col" class="num">Total</th></tr></thead>
+        <tbody id="reportBody"></tbody>
+        <tfoot><tr><th scope="row">Total</th><td id="ftSent" class="num"></td><td id="ftReceived" class="num"></td><td id="ftAll" class="num"></td></tr></tfoot>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
